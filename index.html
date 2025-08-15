@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Youth System – SmartFix Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- jsPDF for PDF downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root{
+      --bg:#0d1224;
+      --card:#111735cc;
+      --accent:#6c63ff; /* smartfix vibe: blue-purple */
+      --accent-2:#9f8cff;
+      --text:#e9ecff;
+      --muted:#b8c0ff;
+      --danger:#ff4d6d;
+      --success:#34d399;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 70% -10%, #1a1f40 0%, #0d1224 60%) fixed,
+                  url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1200&auto=format&fit=crop') center/cover fixed no-repeat;
+      color:var(--text);
+    }
+    .wrap{max-width:1100px; margin:40px auto; padding:0 16px}
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:46px; height:46px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:grid; place-items:center; font-weight:800}
+    h1{font-size: clamp(20px, 2.2vw, 30px); margin:0}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab-btn{
+      border:1px solid transparent; background:#0f1634b3; color:var(--text);
+      padding:10px 14px; border-radius:999px; cursor:pointer; font-weight:600;
+      transition:.2s; backdrop-filter: blur(8px);
+    }
+    .tab-btn:hover{transform:translateY(-1px); border-color:#364084}
+    .tab-btn.active{background: linear-gradient(135deg, #1a234f, #10183c); border-color:#5560b4}
+
+    .card{background:var(--card); border:1px solid #262d59; padding:18px; border-radius:18px; box-shadow:0 10px 30px #0006; backdrop-filter: blur(8px)}
+    .grid{display:grid; gap:14px}
+    .grid.cols-2{grid-template-columns: repeat(2, minmax(0,1fr))}
+    .grid.cols-3{grid-template-columns: repeat(3, minmax(0,1fr))}
+    @media(max-width:820px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+
+    label{font-weight:600; font-size:14px; color:var(--muted)}
+    input,select,textarea{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid #2b3672; background:#0f1430; color:var(--text);
+      outline:none; transition:.2s; font-family:inherit
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+
+    .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; border-radius:12px; border:1px solid #3a46a8; background:linear-gradient(135deg,var(--accent),#5b54ff); color:white; font-weight:700; cursor:pointer; box-shadow:0 8px 20px #0007; transition:.15s}
+    .btn.secondary{background:#152055; border-color:#2b356f}
+    .btn.danger{background:linear-gradient(135deg,#a6274a,#ff5179); border-color:#a6274a}
+    .btn:active{transform:translateY(1px)}
+
+    .tag{padding:4px 10px; border-radius:999px; border:1px solid #2d3670; font-size:12px; color:#ccd3ff; background:#0f1638}
+    .status-active{color:#0ee98a}
+    .status-dormant{color:#ff90a8}
+
+    .hidden{display:none}
+    .table{width:100%; border-collapse:collapse; font-size:14px}
+    .table th,.table td{padding:10px 8px; border-bottom:1px solid #273070}
+    .table th{text-align:left; color:#bfc7ff; font-weight:700}
+
+    footer{opacity:.8; margin-top:24px; font-size:12px; text-align:center}
+
+    .notice{font-size:12px; color:#e8e5ffad}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">YS</div>
+        <div>
+          <h1>Youth Serving Christ </h1>
+          <div class="notice">Together we Journey,Together we Serve</div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="register">Members</button>
+        <button class="tab-btn" data-tab="admin">Admin</button>
+        <button class="tab-btn" data-tab="about">About</button>
+      </nav>
+    </header>
+
+    <!-- Members Tab -->
+    <section id="tab-register" class="card">
+      <div class="grid cols-2">
+        <div>
+          <h2>Member Registration</h2>
+          <p class="notice">Fill in your details. Username must be unique.</p>
+          <form id="registrationForm" class="grid">
+            <div class="grid cols-2">
+              <div>
+                <label for="firstName">First Name</label>
+                <input id="firstName" required placeholder="e.g., Mary" />
+              </div>
+              <div>
+                <label for="lastName">Last Name</label>
+                <input id="lastName" required placeholder="e.g., Namasaka" />
+              </div>
+            </div>
+            <div class="grid cols-2">
+              <div>
+                <label for="outstation">Outstation</label>
+                <select id="outstation" required>
+                  <option value="">Select…</option>
+                  <option>Sacred Heart</option>
+                  <option>Saint Vincent</option>
+                  <option>Saint Francis</option>
+                  <option>Ble Elizabetta Saana</option>
+                </select>
+              </div>
+              <div>
+                <label for="idNumber">ID Number</label>
+                <input id="idNumber" required placeholder="National ID / Reg No" />
+              </div>
+            </div>
+            <div>
+              <label for="scc">Small Christian Community</label>
+              <input id="scc" required placeholder="e.g., St. Joseph SCC" />
+            </div>
+            <div class="grid cols-2">
+              <div>
+                <label for="username">Username</label>
+                <input id="username" required placeholder="Choose a unique username" />
+              </div>
+              <div>
+                <label for="password">Password</label>
+                <input id="password" type="password" required placeholder="Min 6 characters" />
+              </div>
+            </div>
+            <button type="submit" class="btn">Register</button>
+            <div id="regMsg" class="notice"></div>
+          </form>
+        </div>
+        <div>
+          <h2>Member Login</h2>
+          <form id="memberLoginForm" class="grid">
+            <div class="grid cols-2">
+              <div>
+                <label for="loginUsername">Username</label>
+                <input id="loginUsername" required />
+              </div>
+              <div>
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" type="password" required />
+              </div>
+            </div>
+            <button class="btn" type="submit">Login</button>
+            <div id="memberLoginMsg" class="notice"></div>
+          </form>
+
+          <div id="memberArea" class="hidden">
+            <div class="grid cols-2">
+              <div>
+                <h3>Welcome, <span id="welcomeName"></span></h3>
+                <div class="tag" id="welcomeOutstation"></div>
+              </div>
+              <div style="text-align:right">
+                <button id="logoutBtn" class="btn secondary">Logout</button>
+              </div>
+            </div>
+            <hr style="border-color:#2b356f; opacity:.6">
+            <h3>Other members who logged in recently (from other outstations)</h3>
+            <p class="notice">Names only. This list refreshes each time you log in.</p>
+            <ul id="otherMembersList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Tab -->
+    <section id="tab-admin" class="card hidden">
+      <div class="grid cols-2" id="adminLoginArea">
+        <div>
+          <h2>Admin Login</h2>
+          <form id="adminLoginForm" class="grid">
+            <div class="grid cols-2">
+              <div>
+                <label for="adminUser">Admin Username</label>
+                <input id="adminUser" placeholder="admin" required />
+              </div>
+              <div>
+                <label for="adminPass">Admin Password</label>
+                <input id="adminPass" type="password" placeholder="admin123" required />
+              </div>
+            </div>
+            <button class="btn" type="submit">Login as Admin</button>
+            <div class="notice">Demo credentials are set in code. Change them!</div>
+            <div id="adminLoginMsg" class="notice"></div>
+          </form>
+        </div>
+        <div class="card" style="background:#0f1634; border-style:dashed">
+          <h3>Tips</h3>
+          <ul>
+            <li>Admins can change member <strong>Status</strong> (Active / Dormant).</li>
+            <li>Members list is sorted by <strong>Registration Time</strong> (newest first).</li>
+            <li>Use <strong>Download PDF</strong> to export the table.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="adminArea" class="hidden">
+        <div class="grid cols-2">
+          <div>
+            <h2>Registered Members</h2>
+            <p class="notice">Live from Firestore. Newest registrations appear first.</p>
+          </div>
+          <div style="text-align:right">
+            <button id="downloadPdfBtn" class="btn">Download PDF</button>
+            <button id="adminLogoutBtn" class="btn secondary">Logout</button>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table class="table" id="membersTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Outstation</th>
+                <th>ID Number</th>
+                <th>SCC</th>
+                <th>Username</th>
+                <th>Registered</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="membersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Tab -->
+    <section id="tab-about" class="card hidden">
+      <div class="grid">
+        <h2>About Our Youth Group</h2>
+        <p>We are a vibrant youth community bringing together students and young professionals from our parish outstations—serving, learning, and growing in faith.
+            <br /> This portal helps us register, connect, and stay organized.</p>
+        <div class="grid cols-2">
+          <div>
+            <button id="printAboutBtn" class="btn secondary">Print this page (PDF)</button>
+          </div>
+          <div style="text-align:right">
+            <a class="btn" href="https://youtube.com/@sacredheartparishyouthchoir?si=ceheTTS6hbxkS3xF" target="_blank" rel="noopener">YouTube Channel 1</a>
+            <a class="btn secondary" href="https://www.tiktok.com/@sacredheartparishyouthchoir" target="_blank" rel="noopener">Tic tock</a>
+          </div>
+        </div>
+        <div class="notice">Tip: The Print button opens your browser's print dialog. Choose "Save as PDF" to download.</div>
+      </div>
+    </section>
+
+    <footer>© <span id="year"></span> Youth System • Prototype by YSC System pioneers</footer>
+  </div>
+
+  <!-- Firebase (v11) -->
+  <script type="module">
+    // ======== FIREBASE SDK IMPORTS (works on GitHub Pages) ========
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, updateDoc, doc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // ======== 1) PASTE YOUR FIREBASE CONFIG HERE ========
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // ======== INIT ========
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ======== UI HELPERS ========
+    const $ = s => document.querySelector(s);
+    const $$ = s => document.querySelectorAll(s);
+    const fmt = (ts) => {
+      if (!ts) return "–";
+      const d = ts instanceof Date ? ts : ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString();
+    }
+
+    // ======== TABS ========
+    $$('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        $$('.tab-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['register','admin','about'].forEach(id=>{
+          const sec = document.getElementById('tab-'+id);
+          if(id===target) sec.classList.remove('hidden'); else sec.classList.add('hidden');
+        });
+      })
+    })
+    $('#year').textContent = new Date().getFullYear();
+
+    // ======== MEMBERS: REGISTRATION ========
+    const membersCol = collection(db, 'members');
+
+    async function usernameExists(username){
+      const snap = await getDocs(query(membersCol, where('username','==', username)));
+      return !snap.empty;
+    }
+
+    $('#registrationForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const firstName = $('#firstName').value.trim();
+      const lastName  = $('#lastName').value.trim();
+      const outstation= $('#outstation').value.trim();
+      const idNumber  = $('#idNumber').value.trim();
+      const scc       = $('#scc').value.trim();
+      const username  = $('#username').value.trim();
+      const password  = $('#password').value; // Prototype only – use real Auth later
+
+      const msg = $('#regMsg');
+      msg.textContent = 'Checking username…';
+
+      if(await usernameExists(username)){
+        msg.textContent = 'Username already taken. Please choose another.';
+        return;
+      }
+
+      try{
+        await addDoc(membersCol, {
+          firstName, lastName, outstation, idNumber, scc, username,
+          password, // ⚠️ Plaintext for prototype; replace with Firebase Auth later
+          status: 'Active',
+          regTime: serverTimestamp(),
+          lastLogin: null
+        });
+        msg.textContent = 'Registration successful! You can log in now.';
+        e.target.reset();
+      }catch(err){
+        console.error(err);
+        msg.textContent = 'Error: '+err.message;
+      }
+    });
+
+    // ======== MEMBERS: LOGIN + SEE OTHERS (NAMES ONLY) ========
+    let currentMember = null;
+
+    function showMemberArea(show){
+      $('#memberArea').classList.toggle('hidden', !show);
+    }
+
+    $('#memberLoginForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const u = $('#loginUsername').value.trim();
+      const p = $('#loginPassword').value;
+      const msg = $('#memberLoginMsg');
+      msg.textContent = 'Signing in…';
+
+      try{
+        const snap = await getDocs(query(membersCol, where('username','==', u), where('password','==', p)));
+        if(snap.empty){ msg.textContent = 'Invalid username or password.'; return; }
+        const docRef = snap.docs[0].ref;
+        const data = snap.docs[0].data();
+        currentMember = { id: snap.docs[0].id, ...data };
+
+        // Update lastLogin timestamp
+        await updateDoc(docRef, { lastLogin: serverTimestamp() });
+
+        // UI welcome
+        $('#welcomeName').textContent = data.firstName + ' ' + data.lastName;
+        $('#welcomeOutstation').textContent = 'Outstation: ' + data.outstation;
+        showMemberArea(true);
+        msg.textContent = '';
+
+        // Load other members from other outstations who logged in recently
+        loadOtherMembers(data.outstation);
+      }catch(err){
+        console.error(err);
+        msg.textContent = 'Error: '+err.message;
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click',()=>{
+      currentMember = null;
+      showMemberArea(false);
+      $('#memberLoginForm').reset();
+    })
+
+    async function loadOtherMembers(myOutstation){
+      const list = $('#otherMembersList');
+      list.innerHTML = '<li class="notice">Loading…</li>';
+      try{
+        const all = await getDocs(membersCol);
+        // show only names, from other outstations, with a lastLogin timestamp (recent activity)
+        const recent = [];
+        const sevenDaysAgo = Date.now() - 7*24*60*60*1000;
+        all.forEach(d=>{
+          const m = d.data();
+          const last = m.lastLogin && m.lastLogin.toDate ? m.lastLogin.toDate().getTime() : 0;
+          if(m.username && m.firstName && m.lastName && m.outstation && m.outstation!==myOutstation && last>sevenDaysAgo){
+            recent.push(m);
+          }
+        });
+        // sort by lastLogin desc
+        recent.sort((a,b)=> (b.lastLogin?.toDate?.() ?? 0) - (a.lastLogin?.toDate?.() ?? 0));
+        list.innerHTML = recent.length ? '' : '<li class="notice">No recent logins from other outstations yet.</li>';
+        recent.slice(0,100).forEach(m=>{
+          const li = document.createElement('li');
+          li.textContent = `${m.firstName} ${m.lastName}`;
+          list.appendChild(li);
+        })
+      }catch(err){
+        console.error(err);
+        list.innerHTML = '<li class="notice">Error loading members.</li>';
+      }
+    }
+
+    // ======== ADMIN: DEMO LOGIN (client-side) ========
+    const ADMIN = { user: 'admin', pass: 'admin123' }; // change this!
+
+    function showAdminArea(show){
+      $('#adminArea').classList.toggle('hidden', !show);
+      $('#adminLoginArea').classList.toggle('hidden', show);
+    }
+
+    $('#adminLoginForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const u = $('#adminUser').value.trim();
+      const p = $('#adminPass').value;
+      if(u===ADMIN.user && p===ADMIN.pass){
+        showAdminArea(true);
+        loadMembersTable();
+        $('#adminLoginMsg').textContent = '';
+      }else{
+        $('#adminLoginMsg').textContent = 'Wrong admin credentials.';
+      }
+    })
+
+    $('#adminLogoutBtn').addEventListener('click',()=>{
+      showAdminArea(false);
+      $('#adminLoginForm').reset();
+    })
+
+    // ======== ADMIN: TABLE (ordered by registration time desc) ========
+    async function loadMembersTable(){
+      const tbody = $('#membersTbody');
+      tbody.innerHTML = '<tr><td colspan="10" class="notice">Loading…</td></tr>';
+      try{
+        // We fetch all then sort client-side by regTime desc to avoid index hassles
+        const snap = await getDocs(membersCol);
+        const rows = [];
+        snap.forEach(d=>{
+          rows.push({ id:d.id, ...d.data() });
+        });
+        rows.sort((a,b)=> (b.regTime?.toDate?.() ?? 0) - (a.regTime?.toDate?.() ?? 0));
+        tbody.innerHTML = '';
+        rows.forEach((m,idx)=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${idx+1}</td>
+            <td>${m.firstName||''}</td>
+            <td>${m.lastName||''}</td>
+            <td>${m.outstation||''}</td>
+            <td>${m.idNumber||''}</td>
+            <td>${m.scc||''}</td>
+            <td>${m.username||''}</td>
+            <td>${fmt(m.regTime)}</td>
+            <td><span class="tag ${m.status==='Active'?'status-active':'status-dormant'}">${m.status||'–'}</span></td>
+            <td>
+              <select data-id="${m.id}" class="statusSelect">
+                <option ${m.status==='Active'?'selected':''}>Active</option>
+                <option ${m.status==='Dormant'?'selected':''}>Dormant</option>
+              </select>
+              <button class="btn secondary saveStatusBtn" data-id="${m.id}">Save</button>
+            </td>`;
+          tbody.appendChild(tr);
+        })
+
+        // attach save handlers
+        $$('.saveStatusBtn').forEach(btn=>{
+          btn.addEventListener('click', async ()=>{
+            const id = btn.dataset.id;
+            const sel = btn.parentElement.querySelector('.statusSelect');
+            try{
+              await updateDoc(doc(db,'members',id), { status: sel.value });
+              loadMembersTable();
+            }catch(err){
+              alert('Error updating: '+err.message);
+            }
+          })
+        })
+
+      }catch(err){
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="10">Error loading data.</td></tr>';
+      }
+    }
+
+    // ======== ADMIN: DOWNLOAD TABLE AS PDF ========
+    $('#downloadPdfBtn')?.addEventListener('click', async ()=>{
+      const { jsPDF } = window.jspdf;
+      const docPdf = new jsPDF({ unit:'pt', format:'a4' });
+      const title = 'Youth Members – Export';
+      docPdf.setFont('helvetica','bold'); docPdf.setFontSize(14);
+      docPdf.text(title, 40, 40);
+
+      // Build rows from table
+      const rows = [];
+      $$('#membersTbody tr').forEach(tr=>{
+        const cells = Array.from(tr.children).map(td=>td.innerText);
+        rows.push(cells.slice(0,9)); // skip Action column
+      });
+
+      // simple table layout
+      const startX=40, startY=70, rowH=18, colW=[24,80,80,90,80,110,80,90,70];
+      // header
+      const header=["#","First","Last","Outstation","ID No","SCC","Username","Registered","Status"];
+      docPdf.setFont('helvetica','bold');
+      header.forEach((h,i)=>docPdf.text(String(h), startX+colW.slice(0,i).reduce((a,b)=>a+b,0), startY));
+      docPdf.setFont('helvetica','normal');
+      rows.forEach((r,ri)=>{
+        r.forEach((c,ci)=>{
+          docPdf.text(String(c??''), startX+colW.slice(0,ci).reduce((a,b)=>a+b,0), startY+(ri+1)*rowH);
+        })
+      })
+      docPdf.save('youth_members.pdf');
+    })
+
+    // ======== ABOUT: PRINT ========
+    $('#printAboutBtn')?.addEventListener('click',()=>{ window.print(); })
+
+    // ======== FIRESTORE RULES (INFO) ========
+    /*
+    For quick testing you can use very open rules (NOT recommended for production):
+
+    rules_version = '2';
+    service cloud.firestore { match /databases/{database}/documents {
+      match /{document=**} { allow read, write: if true; }
+    }}
+
+    Later, we should lock this down and add Firebase Auth.
+    */
+  </script>
+</body>
+</html>
